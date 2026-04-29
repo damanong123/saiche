@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛车小游戏</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1>赛车小游戏</h1>
+            <div class="game-info">
+                <div class="speed">速度: <span id="speed">0</span></div>
+                <div class="inventory">
+                    <div class="item">
+                        <span class="key">1</span>
+                        <span class="item-name">氮气加速</span>
+                        <span class="item-count" id="nitro-count">0</span>
+                    </div>
+                    <div class="item">
+                        <span class="key">2</span>
+                        <span class="item-name">清除障碍</span>
+                        <span class="item-count" id="clear-count">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div class="game-overlay" id="startScreen">
+            <div class="overlay-content">
+                <h2>赛车小游戏</h2>
+                <div class="controls-info">
+                    <h3>操作说明</h3>
+                    <p><strong>W</strong> - 前进</p>
+                    <p><strong>S</strong> - 后退</p>
+                    <p><strong>A</strong> - 向左</p>
+                    <p><strong>D</strong> - 向右</p>
+                    <p><strong>Q</strong> - 加速</p>
+                    <p><strong>空格</strong> - 减速</p>
+                    <p><strong>1</strong> - 使用氮气加速</p>
+                    <p><strong>2</strong> - 使用清除障碍</p>
+                </div>
+                <div class="track-info">
+                    <h3>赛道选择</h3>
+                    <p><strong>绿色终点</strong> - 获得氮气加速道具</p>
+                    <p><strong>蓝色终点</strong> - 获得清除障碍道具</p>
+                </div>
+                <button class="btn" id="startBtn">开始游戏</button>
+            </div>
+        </div>
+        
+        <div class="game-overlay hidden" id="gameOverScreen">
+            <div class="overlay-content">
+                <h2 id="gameOverTitle">游戏失败</h2>
+                <p id="gameOverMessage">你撞到了障碍物！</p>
+                <button class="btn" id="restartBtn">重新开始</button>
+            </div>
+        </div>
+        
+        <div class="game-overlay hidden" id="winScreen">
+            <div class="overlay-content">
+                <h2>恭喜完成!</h2>
+                <p id="winMessage">你获得了道具奖励！</p>
+                <div id="rewardDisplay"></div>
+                <button class="btn" id="nextBtn">继续下一局</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/game.js"></script>
+</body>
+</html>
