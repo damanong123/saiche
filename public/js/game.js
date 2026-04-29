@@ -18,8 +18,8 @@ class RacingGame {
         this.track = this.createTrack();
         
         this.car = {
-            x: 100,
-            y: this.height / 2,
+            x: 400,
+            y: this.height - 100,
             width: 30,
             height: 20,
             angle: 0,
@@ -45,8 +45,10 @@ class RacingGame {
         };
         
         this.roadOffset = 0;
-        this.cameraY = 0;
+        this.cameraY = -400;
         this.finishedTrack = null;
+        this.startProtection = true;
+        this.startProtectionDistance = 100;
     }
     
     createTrack() {
@@ -425,39 +427,48 @@ class RacingGame {
         }
         
         const worldY = this.car.y + this.cameraY;
-        const bounds = this.getTrackBoundsAtY(worldY);
         
-        if (bounds.offTrack) {
-            this.gameOver();
-            return;
+        if (this.startProtection) {
+            if (worldY > this.startProtectionDistance) {
+                this.startProtection = false;
+            }
         }
+        
+        const bounds = this.getTrackBoundsAtY(worldY);
         
         if (bounds.isFinish) {
             this.win(bounds.reward);
             return;
         }
         
-        if (this.car.x < bounds.leftBound + 15 || this.car.x > bounds.rightBound - 15) {
-            this.gameOver();
-            return;
-        }
-        
-        const carCenterX = this.car.x;
-        const carCenterY = this.car.y;
-        const carWorldY = carCenterY + this.cameraY;
-        
-        for (const obs of this.obstacles) {
-            const obsScreenY = obs.y - this.cameraY;
-            
-            if (obsScreenY < -50 || obsScreenY > this.height + 50) continue;
-            
-            const dx = Math.abs(carCenterX - obs.x);
-            const dy = Math.abs(carWorldY - obs.y);
-            
-            if (dx < (this.car.width + obs.width) / 2 - 5 && 
-                dy < (this.car.height + obs.height) / 2 - 5) {
+        if (!this.startProtection) {
+            if (bounds.offTrack) {
                 this.gameOver();
                 return;
+            }
+            
+            if (this.car.x < bounds.leftBound + 15 || this.car.x > bounds.rightBound - 15) {
+                this.gameOver();
+                return;
+            }
+            
+            const carCenterX = this.car.x;
+            const carCenterY = this.car.y;
+            const carWorldY = carCenterY + this.cameraY;
+            
+            for (const obs of this.obstacles) {
+                const obsScreenY = obs.y - this.cameraY;
+                
+                if (obsScreenY < -50 || obsScreenY > this.height + 50) continue;
+                
+                const dx = Math.abs(carCenterX - obs.x);
+                const dy = Math.abs(carWorldY - obs.y);
+                
+                if (dx < (this.car.width + obs.width) / 2 - 5 && 
+                    dy < (this.car.height + obs.height) / 2 - 5) {
+                    this.gameOver();
+                    return;
+                }
             }
         }
         
