@@ -18,8 +18,8 @@ class RacingGame {
         this.track = this.createTrack();
         
         this.car = {
-            x: 400,
-            y: this.height - 100,
+            worldX: 400,
+            worldY: 100,
             width: 30,
             height: 20,
             angle: 0,
@@ -419,22 +419,18 @@ class RacingGame {
         const moveX = Math.sin(this.car.angle) * this.car.speed;
         const moveY = Math.cos(this.car.angle) * this.car.speed;
         
-        this.car.x += moveX;
-        this.car.y -= moveY;
+        this.car.worldX += moveX;
+        this.car.worldY += moveY;
         
-        if (this.car.y < this.height / 3) {
-            this.cameraY += Math.abs(this.car.speed) * 0.5;
-        }
+        this.cameraY = this.car.worldY - this.height / 3;
         
-        const worldY = this.car.y + this.cameraY;
+        const bounds = this.getTrackBoundsAtY(this.car.worldY);
         
         if (this.startProtection) {
-            if (worldY > this.startProtectionDistance) {
+            if (this.car.worldY > this.startProtectionDistance + 100) {
                 this.startProtection = false;
             }
         }
-        
-        const bounds = this.getTrackBoundsAtY(worldY);
         
         if (bounds.isFinish) {
             this.win(bounds.reward);
@@ -447,22 +443,14 @@ class RacingGame {
                 return;
             }
             
-            if (this.car.x < bounds.leftBound + 15 || this.car.x > bounds.rightBound - 15) {
+            if (this.car.worldX < bounds.leftBound + 15 || this.car.worldX > bounds.rightBound - 15) {
                 this.gameOver();
                 return;
             }
             
-            const carCenterX = this.car.x;
-            const carCenterY = this.car.y;
-            const carWorldY = carCenterY + this.cameraY;
-            
             for (const obs of this.obstacles) {
-                const obsScreenY = obs.y - this.cameraY;
-                
-                if (obsScreenY < -50 || obsScreenY > this.height + 50) continue;
-                
-                const dx = Math.abs(carCenterX - obs.x);
-                const dy = Math.abs(carWorldY - obs.y);
+                const dx = Math.abs(this.car.worldX - obs.x);
+                const dy = Math.abs(this.car.worldY - obs.y);
                 
                 if (dx < (this.car.width + obs.width) / 2 - 5 && 
                     dy < (this.car.height + obs.height) / 2 - 5) {
@@ -649,8 +637,11 @@ class RacingGame {
     }
     
     drawCar() {
+        const screenX = this.car.worldX;
+        const screenY = this.car.worldY - this.cameraY;
+        
         this.ctx.save();
-        this.ctx.translate(this.car.x, this.car.y);
+        this.ctx.translate(screenX, screenY);
         this.ctx.rotate(this.car.angle);
         
         this.ctx.fillStyle = this.car.nitroActive ? '#ff6b6b' : '#3498db';
@@ -699,7 +690,7 @@ class RacingGame {
         this.ctx.fillStyle = '#ffffff';
         this.ctx.font = 'bold 12px Arial';
         this.ctx.textAlign = 'center';
-        this.ctx.fillText('▲', 0, 5);
+        this.ctx.fillText('▼', 0, 5);
         
         this.ctx.restore();
     }
